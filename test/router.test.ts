@@ -324,3 +324,48 @@ test("cold prefix on a model with no cache-write fee is billed at the input rate
 	assert.equal(pricedCold.cacheWriteTokens, 60_000);
 	assert.ok(Math.abs(pricedCold.estimatedUsd - 0.15) < 1e-9);
 });
+
+test("latency target: a call over latency_target_ms lowers effort, except under a sensitive-path floor", () => {
+	const policy = loadPolicyFromFile(POLICY_PATH);
+	const strong = policy.models[policy.strongModel];
+	const now = 9_000_000;
+	const suggestion: EngineSuggestion = {
+		engineId: "heuristic",
+		suggestedTier: "strong",
+		suggestedEffort: "medium",
+		confidence: 0.7,
+		reason: "keep strong",
+		latencyMs: 1,
+	};
+	const base: SessionSignals = {
+		turnIndex: 3,
+		level: "turn",
+		prefixTokens: 20_000,
+		lastUserPrompt: "fix parser",
+		touchedFiles: ["src/parser.py"],
+		sensitivePathHit: null,
+		consecutiveToolErrors: 0,
+		failedTestCommands: 0,
+		consecutivePassingChecks: 0,
+		turnsSinceLastError: 5,
+		repeatedSameRegionEdits: 0,
+		turnsWithoutProgress: 0,
+		compactedSinceLastTurn: false,
+		cumulativeCostUsd: 0.01,
+		lastLatencyMs: policy.latencyTargetMs + 4_000,
+		rateLimitCount429: 0,
+	};
+	const run = (signals: SessionSignals) =>
+		evaluatePolicy({ policy, suggestion, signals, currentModel: strong, currentEffort: "medium", turnsSinceLastSwitch: 5, tracker: new CacheTracker(), nowMs: now });
+
+	const slow = run(base);
+	assert.equal(slow.ruleFired, "latency.over_target");
+	assert.equal(slow.chosenEffort, policy.stepDown.targetEffort);
+
+	const fast = run({ ...base, lastLatencyMs: policy.latencyTargetMs - 1 });
+	assert.equal(fast.chosenEffort, "medium");
+
+	const floored = run({ ...base, touchedFiles: ["auth/jwt.py"], sensitivePathHit: "auth/jwt.py" });
+	assert.equal(floored.floorApplied, true);
+	assert.equal(floored.chosenEffort, "medium");
+});

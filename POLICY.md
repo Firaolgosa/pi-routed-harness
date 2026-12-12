@@ -26,7 +26,7 @@ Only the models listed below may be selected during a routed session. They span 
 
 - **Cost ceiling per task:** `$1.50` USD (`cost_ceiling_usd_per_task: 1.50`).
   - Once a non-sensitive task reaches `90%` of the ceiling (`$1.35`, `budget_hard_stop_ratio: 0.90`), the policy forces subsequent non-sensitive turns to `cheap` at `low` effort (`ceiling.budget_hard_stop`).
-- **Latency target:** `8,000 ms` end-to-end (`latency_target_ms: 8000`), with a strict `2,500 ms` timeout (`hosted_engine_timeout_ms: 2500`) when querying the optional hosted decision engine so routing overhead never stalls the coding loop.
+- **Latency target:** `8,000 ms` per LLM call (`latency_target_ms: 8000`). If the last call took longer, the next call drops reasoning effort to the step-down effort (`low`), rule `latency.over_target`, unless a sensitive-path floor or a step-up applies (`evaluatePolicy()` in `src/policy.ts`). The optional hosted decision engine also has a strict `2,500 ms` timeout (`hosted_engine_timeout_ms: 2500`) so routing overhead never stalls the coding loop.
 
 ---
 

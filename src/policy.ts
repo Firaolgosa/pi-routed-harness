@@ -278,6 +278,19 @@ export function evaluatePolicy(params: {
 		ruleFired = "ceiling.budget_hard_stop";
 	}
 
+	// 3b. Latency target: if the last call ran over latency_target_ms, lower reasoning effort to the
+	// step-down effort. Never applies under a sensitive-path floor or a step-up, which need the effort.
+	if (
+		!floorApplied &&
+		!stepUpHit &&
+		signals.lastLatencyMs !== null &&
+		signals.lastLatencyMs > policy.latencyTargetMs &&
+		EFFORT_RANK[desiredEffort] > EFFORT_RANK[policy.stepDown.targetEffort]
+	) {
+		desiredEffort = policy.stepDown.targetEffort;
+		if (ruleFired !== "ceiling.budget_hard_stop") ruleFired = "latency.over_target";
+	}
+
 	// 4. Step-down eligibility check when transitioning strong -> cheap mid-session.
 	let targetModel = desiredTier === "strong" ? strong : cheap;
 	let targetEffort = desiredEffort;
