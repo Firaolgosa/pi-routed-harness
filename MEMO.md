@@ -8,14 +8,14 @@
 
 ## Recommendation
 
-**Hold. Do not turn routing on by default yet.** We have no held-out evidence that it saves money or keeps the pass rate, because the evaluation could not run: one provider account was out of credit and the other key was on a free tier with no access to the strong model. The plugin, its policy, and its off switch are built and tested (12 of 12 unit tests), and can be piloted as soon as the evaluation runs.
+**Hold. Do not turn routing on by default yet.** We have no held-out evidence that it saves money or keeps the pass rate, because the evaluation could not run: the paid models were out of reach (no credit, free-tier limits), and the free-tier rerun failed while installing the agent over a slow connection. The plugin, its policy, and its off switch are built and tested (12 of 12 unit tests), and can be piloted as soon as the evaluation runs.
 
 ---
 
 ## What Routing Saved and Cost on These Tasks
 
-- **Measured: nothing yet.** Configuration A was attempted once and every task failed in setup before any model call (0 tokens, $0). B and Best were not run. See [RESULTS.md](RESULTS.md).
-- **What the router would do first:** run offline on the 5 held-out issue texts (no model call), it starts every task on the cheap model (`deepseek-chat-v3-0324`). Its estimate for that first call is about $0.0027, against about $0.024 on the strong model (`gemini-3.1-pro-preview`), roughly 9× cheaper. That is one call's estimate, not a task's cost, and it does not show the cheap model can solve the task.
+- **Measured: nothing yet.** Configuration A was attempted twice and every task failed in setup before any model call (no key in the container the first time, slow downloads the second). B and Best were not run. See [RESULTS.md](RESULTS.md).
+- **What the router would do first:** run offline on the 5 held-out issue texts (no model call), it starts every task on the free cheap model (`nemotron-3-ultra:free`). Its estimate for that first call is $0, against about $0.0085 at list price on the strong model (`gemini-3.8-flash`). That is one call's estimate, not a task's cost, and it does not show the cheap model can solve the task.
 - **The cost it can add:** each switch re-sends the conversation to a model whose cache is cold. On a 60K-token conversation, going back to Gemini cold costs about $0.12, against $0.012 warm. The router prices this before every switch and refuses switches that do not pay back.
 - **Guardrails in place:** it never drops below the strong model on `payments/`, `auth/`, `crypto/`, `security/` or `billing/` paths, whatever the ticket text says, and it steps up after a failing test or repeated edits.
 

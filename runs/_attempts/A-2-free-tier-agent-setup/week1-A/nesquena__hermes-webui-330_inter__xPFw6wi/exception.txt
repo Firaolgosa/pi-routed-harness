@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "/Users/m2air/10 Academy/pi/.venv-harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 614, in run
+    await self._prepare()
+  File "/Users/m2air/10 Academy/pi/.venv-harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 664, in _prepare
+    await self._setup_agent()
+  File "/Users/m2air/10 Academy/pi/.venv-harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 1931, in _setup_agent
+    await asyncio.wait_for(
+  File "/opt/homebrew/Cellar/python@3.12/3.12.16/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/Users/m2air/10 Academy/pi/.venv-harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1196, in setup
+    await self.install(environment)
+  File "/Users/m2air/10 Academy/pi/.venv-harbor/lib/python3.12/site-packages/harbor/agents/installed/pi.py", line 273, in install
+    await self.exec_as_agent(
+  File "/Users/m2air/10 Academy/pi/.venv-harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1126, in exec_as_agent
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/m2air/10 Academy/pi/.venv-harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1093, in _exec
+    raise self._classify_exec_error(command, result)
+harbor.agents.installed.base.NetworkConnectionError: Command failed (exit 127): set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version
+stdout:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    ... [7409 chars truncated] ...                                               12.9%#########                                                                 13.0%#########                                                                 13.1%#########                                                                 13.3%#########                                                                 13.4%curl: (18) HTTP/2 stream 1 was not closed cleanly before end of the underlying stream
+
+download from https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz failed
+grep: /root/.nvm/.cache/bin/node-v22.24.0-linux-x64/node-v22.24.0-linux-x64.tar.xz: No such file or directory
+Provided file to checksum does not exist.
+/root/.nvm/nvm.sh: line 2308: TMPDIR: unbound variable
+
+stderr: None

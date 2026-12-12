@@ -105,7 +105,13 @@ for key in "${NEEDED_KEYS[@]}"; do
   ENV_ARGS+=(--agent-env "$key=\${$key}")
 done
 
-EXTRA_FLAGS=()
+# Harbor installs nvm, Node and Pi inside every task container. On a slow link that can exceed the
+# default 360 s agent-setup limit, so allow more time and retry setup/network failures once.
+EXTRA_FLAGS=(
+  --agent-setup-timeout-multiplier "${HARBOR_SETUP_TIMEOUT_MULTIPLIER:-4}"
+  --max-retries "${HARBOR_MAX_RETRIES:-1}"
+  --retry-include AgentSetupTimeoutError --retry-include NetworkConnectionError
+)
 if [[ "${HARBOR_PRINT_CONFIG_ONLY:-0}" == "1" ]]; then
   EXTRA_FLAGS+=(--print-config)
 fi

@@ -24,4 +24,5 @@
 | 4 | Run script, second try | Bare held-out ids matched none of the dataset's `swe-rebench/<id>` task names | terminal output, 2026-12-12 | Fixed (commit `48f9108`) |
 | 5 | Model pool | `gemini-2.5-pro`: `404 ... no longer available to new users` | key test, 2026-12-12 | Policy `1.1.0` uses `gemini-3.1-pro-preview` |
 | 6 | Accounts | Gemini free tier `limit: 0` for `gemini-3.1-pro` (429); OpenRouter `402` (out of credit) | key test, 2026-12-12 | Policy `1.2.0` moved to free-tier models (`gemini-3.8-flash`, `nemotron-3-ultra:free`), both checked live |
+| 8 | A attempt 2, all 5 tasks | Agent setup (nvm, Node, Pi downloaded inside each container) timed out or failed over a slow connection; one task image build failed downloading `uv` | `runs/_attempts/A-2-free-tier-agent-setup/week1-A/*/result.json` | Setup limit raised 4×, one retry on setup/network errors |
 | 7 | Estimator (found in review, before any run) | A cold prefix was priced at the cache-write rate; with Gemini's $0 write fee a cold switch looked free | `src/estimator.ts`, regression test in `test/router.test.ts` | Fixed (commit `7882941`) |
