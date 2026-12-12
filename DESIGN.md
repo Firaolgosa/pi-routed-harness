@@ -1,7 +1,7 @@
 # Routed Harness Architecture & Design (`DESIGN.md`)
 
 **Platform Baseline:** `@earendil-works/pi-coding-agent` `v1.8.0` (package `@firaolgosa/pi-routed-harness`)  
-**Policy Spec:** [policy/policy.yaml](policy/policy.yaml) (`v1.1.0`)
+**Policy Spec:** [policy/policy.yaml](policy/policy.yaml) (`v1.2.0`)
 
 ---
 
@@ -41,8 +41,8 @@ Sub-task usage is attributed back to the parent session via `pi.appendUsage()` a
 Before committing any model or effort change, `estimateStayVsSwitch()` ([src/estimator.ts](src/estimator.ts)) prices the upcoming call on both `stay` and `switch`:
 
 - **Stay:** `cachedReused * cacheReadRate + newDelta * newTokenRate + expectedOutput * outputRate` (where `cachedReused` is `0` if idle `> cacheTtlSec`, compacted, first call, or non-preserving effort change).
-- **Switch:** Target model starts cold (`cachedReused = 0` unless previously warmed within TTL), paying `prefixTokens * target.newTokenRate`. `newTokenRate` is the cache-write price where the provider charges one (prefix `>= minCacheTokens`), and the ordinary input price otherwise: Gemini and OpenRouter's DeepSeek cache implicitly with no write fee, so their new tokens bill as input.
-- **Example (60,000-token prefix, policy prices):** Staying warm on `gemini-3.1-pro-preview` costs `60,000 × $0.20/M = $0.012` in prefix. Switching to `deepseek-chat-v3-0324` re-sends the prefix cold at `60,000 × $0.25/M = $0.015`, and returning to Gemini later pays `60,000 × $2.00/M = $0.12` cold, ten times the warm read. A switch pays back only if the output savings (`$12` vs `$1` per M) cover those cold prefixes within `expected_remaining_calls`.
+- **Switch:** Target model starts cold (`cachedReused = 0` unless previously warmed within TTL), paying `prefixTokens * target.newTokenRate`. `newTokenRate` is the cache-write price where the provider charges one (prefix `>= minCacheTokens`), and the ordinary input price otherwise: Gemini caches implicitly with no write fee, so their new tokens bill as input.
+- **Example (60,000-token prefix, policy 1.2.0 list prices):** Staying warm on `gemini-3.8-flash` costs `60,000 × $0.075/M = $0.0045` in prefix. Going back to it cold after a switch costs `60,000 × $0.75/M = $0.045`, ten times the warm read. With the free cheap model a switch down costs `$0`, so the estimate always favours it; what the policy then has to guard is quality, via the sensitive-path floor and the step-up rules, and the cold `$0.045` paid on every step back up.
 
 **What a switch loses:**
 1. **Provider prompt cache warmth** on the old model's prefix (target starts at `0` `cacheRead` on call 1).
