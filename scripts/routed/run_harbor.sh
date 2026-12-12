@@ -85,11 +85,25 @@ case "$CONFIG" in
       --agent-env "PI_ROUTER_TRACE_DIR=/logs/agent/routed-traces"
       --agent-env "PI_ROUTER_ENGINE=${PI_ROUTER_ENGINE:-heuristic}"
     )
-    [[ -n "${OPENROUTER_API_KEY:-}" ]] && ENV_ARGS+=(--agent-env "OPENROUTER_API_KEY=${OPENROUTER_API_KEY}")
-    [[ -n "${GEMINI_API_KEY:-}" ]] && ENV_ARGS+=(--agent-env "GEMINI_API_KEY=${GEMINI_API_KEY}")
-    [[ -n "${GOOGLE_API_KEY:-}" ]] && ENV_ARGS+=(--agent-env "GOOGLE_API_KEY=${GOOGLE_API_KEY}")
     ;;
 esac
+
+# Provider keys the configuration needs. Pi's `google` provider reads GEMINI_API_KEY,
+# but Harbor only auto-forwards keys for model names LiteLLM recognises, and it does
+# not recognise `google/...`, so pass them explicitly. They are passed as ${VAR}
+# templates: Harbor resolves them at runtime, so runs/*/config.json never holds a key.
+case "$CONFIG" in
+  A) NEEDED_KEYS=(GEMINI_API_KEY) ;;
+  B) NEEDED_KEYS=(OPENROUTER_API_KEY) ;;
+  Best) NEEDED_KEYS=(GEMINI_API_KEY OPENROUTER_API_KEY) ;;
+esac
+for key in "${NEEDED_KEYS[@]}"; do
+  if [[ -z "${!key:-}" && "${HARBOR_PRINT_CONFIG_ONLY:-0}" != "1" ]]; then
+    echo "Error: $key is not set in this shell; configuration $CONFIG needs it." >&2
+    exit 1
+  fi
+  ENV_ARGS+=(--agent-env "$key=\${$key}")
+done
 
 EXTRA_FLAGS=()
 if [[ "${HARBOR_PRINT_CONFIG_ONLY:-0}" == "1" ]]; then
