@@ -1,0 +1,267 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a26ba4-8321-77ab-9524-2ca2e14218ea",
+  "agent": {
+    "name": "pi",
+    "version": "1.8.0",
+    "model_name": "google/gemini-3.8-flash"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-12T19:04:33.402Z",
+      "source": "user",
+      "message": "/tmp/copier._vcs.clone... directories er not being deleted after failed update\n### Describe the problem\n\n/tmp/copier._vcs.clone... directories er not being deleted after failed update.\nWe run batch updates of almost 200 subprojects in CI piplines. If it fails a number of times the disk runs full.\nTo do the cleanup outside of copier requires locks because of parallel processes and unknown directory names.\n\n\n### Template\n\nAny template\n\n### To Reproduce\n\nrun `copier update` in a subproject, kill it before it finishes.\n\n\n\n### Logs\n\n```console\n\n```\n\n### Expected behavior\n\ntmp directories are always deleted (optionally left for investigation if an option is provided).\n\n### Screenshots/screencasts/logs\n\n_No response_\n\n### Operating system\n\nLinux\n\n### Operating system distribution and version\n\nFedora, CentOS, RHEL\n\n### Copier version\n\n9.14.3\n\n### Python version\n\n3.12.x,  3.13.11\n\n### Installation method\n\npip+pypi\n\n### Additional context\n\nuv installed also fails",
+      "extra": {
+        "pi_event_id": "893f66af",
+        "pi_parent_id": "a755bb46"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-12T19:04:55.678Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.8-flash",
+      "message": "",
+      "reasoning_content": "**Investigating residual CI pipeline directories**\n\nI am examining why temporary clone directories in `/tmp` persist following update failures. Since large-scale batch processing rapidly consumes disk space under these conditions, I am tracing the cleanup logic to identify where exceptions bypass teardown procedures.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_5110995754090635678",
+          "function_name": "bash",
+          "arguments": {
+            "command": "git status",
+            "timeout": null
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_5110995754090635678",
+            "content": "Not currently on any branch.\nnothing to commit, working tree clean",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1553,
+        "completion_tokens": 226,
+        "cached_tokens": 0,
+        "cost_usd": 0.00201225,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 207,
+          "pi_total_tokens": 1779
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "aeef66d5",
+        "pi_parent_id": "893f66af",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "w5oda-DLI6SC28oP6_yJuQI",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-12T19:05:31.783Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.8-flash",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_9712263669324221963",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "git grep \"copier\\._vcs\""
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_9712263669324221963",
+            "content": "copier/vcs.py:    from copier._vcs import *  # noqa: F403\npyproject.toml:  \"copier._vcs\",\ntests/test_recopy.py:from copier._vcs import get_git\ntests/test_vcs.py:from copier._vcs import (\ntests/test_vcs.py:        \"copier._vcs.get_git\", return_value=mock.MagicMock(side_effect=_mock_git)",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1856,
+        "completion_tokens": 45,
+        "cached_tokens": 0,
+        "cost_usd": 0.00156075,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 17,
+          "pi_total_tokens": 1901
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "aa79731a",
+        "pi_parent_id": "c4efb7f1",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "2Joda96MN5b_vdIP2Lzm2Ak",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-12T19:05:37.762Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.8-flash",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_3307116033893252007",
+          "function_name": "bash",
+          "arguments": {
+            "command": "find copier -type f",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_3307116033893252007",
+            "content": "copier/settings.py\ncopier/_cli.py\ncopier/_template.py\ncopier/jinja_ext.py\ncopier/errors.py\ncopier/user_data.py\ncopier/_main.py\ncopier/types.py\ncopier/__init__.py\ncopier/_settings.py\ncopier/subproject.py\ncopier/_user_data.py\ncopier/tools.py\ncopier/_tools.py\ncopier/main.py\ncopier/_vcs.py\ncopier/py.typed\ncopier/__main__.py\ncopier/template.py\ncopier/vcs.py\ncopier/cli.py\ncopier/_deprecation.py\ncopier/_jinja_ext.py\ncopier/_types.py\ncopier/_subproject.py",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2026,
+        "completion_tokens": 65,
+        "cached_tokens": 0,
+        "cost_usd": 0.00176325,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 42,
+          "pi_total_tokens": 2091
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "527ae77d",
+        "pi_parent_id": "939df61c",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "_Joda8PTNYiCxN8P4NnTYA",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-12T19:06:03.066Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.8-flash",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_9238311814294554230",
+          "function_name": "read",
+          "arguments": {
+            "offset": 1,
+            "path": "copier/_vcs.py",
+            "limit": 100
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_9238311814294554230",
+            "content": "\"\"\"Utilities related to VCS.\"\"\"\n\nfrom __future__ import annotations\n\nimport re\nimport sys\nfrom contextlib import suppress\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory, mkdtemp\nfrom warnings import warn\n\nfrom packaging import version\nfrom packaging.version import InvalidVersion, Version\nfrom plumbum import TF, ProcessExecutionError, colors, local\nfrom plumbum.machines import LocalCommand\n\nfrom ._types import OptBool, OptStrOrPath, StrOrPath\nfrom .errors import DirtyLocalWarning, ShallowCloneWarning\n\nGIT_USER_NAME = \"Copier\"\nGIT_USER_EMAIL = \"copier@copier\"\n\n\nclass _PathStr(str):\n    \"\"\"A string that represents a path.\"\"\"\n\n\ndef get_git(context_dir: OptStrOrPath = None) -> LocalCommand:\n    \"\"\"Gets `git` command, or fails if it's not available.\"\"\"\n    command = local[\"git\"].with_env(\n        GIT_AUTHOR_NAME=GIT_USER_NAME,\n        GIT_AUTHOR_EMAIL=GIT_USER_EMAIL,\n        GIT_COMMITTER_NAME=GIT_USER_NAME,\n        GIT_COMMITTER_EMAIL=GIT_USER_EMAIL,\n    )\n    if context_dir:\n        command = command[\"-C\", context_dir]\n    return command\n\n\ndef get_git_version() -> Version:\n    \"\"\"Get the installed git version.\"\"\"\n    git = get_git()\n\n    return Version(re.findall(r\"\\d+\\.\\d+(?:\\.\\d+)?\", git(\"version\"))[0])\n\n\nGIT_PREFIX = (\"git@\", \"git://\", \"git+\", \"https://github.com/\", \"https://gitlab.com/\")\nGIT_POSTFIX = \".git\"\nREPLACEMENTS = (\n    (re.compile(r\"^gh:/?(.*\\.git)$\"), r\"https://github.com/\\1\"),\n    (re.compile(r\"^gh:/?(.*)$\"), r\"https://github.com/\\1.git\"),\n    (re.compile(r\"^gl:/?(.*\\.git)$\"), r\"https://gitlab.com/\\1\"),\n    (re.compile(r\"^gl:/?(.*)$\"), r\"https://gitlab.com/\\1.git\"),\n)\n\n\ndef is_git_repo_root(path: StrOrPath) -> bool:\n    \"\"\"Indicate if a given path is a git repo root directory.\"\"\"\n    try:\n        return (\n            Path(\n                get_git()(\"-C\", path, \"rev-parse\", \"--show-toplevel\").strip()\n            ).resolve()\n            == Path(path).resolve()\n        )\n    except (OSError, ProcessExecutionError):\n        return False\n\n\ndef is_in_git_repo(path: StrOrPath) -> bool:\n    \"\"\"Indicate if a given path is in a git repo directory.\"\"\"\n    try:\n        get_git()(\"-C\", path, \"rev-parse\", \"--show-toplevel\")\n        return True\n    except (OSError, ProcessExecutionError):\n        return False\n\n\ndef is_git_shallow_repo(path: StrOrPath) -> bool:\n    \"\"\"Indicate if a given path is a git shallow repo directory.\"\"\"\n    try:\n        return (\n            get_git()(\"-C\", path, \"rev-parse\", \"--is-shallow-repository\").strip()\n            == \"true\"\n        )\n    except (OSError, ProcessExecutionError):\n        return False\n\n\ndef is_git_bundle(path: Path) -> bool:\n    \"\"\"Indicate if a path is a valid git bundle.\"\"\"\n    with suppress(OSError):\n        path = path.resolve()\n    with TemporaryDirectory(prefix=f\"{__name__}.is_git_bundle.\") as dirname:\n        with local.cwd(dirname):\n            get_git()(\"init\")\n            return bool(get_git()[\"bundle\", \"verify\", path] & TF)\n\n\n\n[153 more lines in file. Use offset=101 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2291,
+        "completion_tokens": 43,
+        "cached_tokens": 0,
+        "cost_usd": 0.0018794999999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 13,
+          "pi_total_tokens": 2334
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "26bd5789",
+        "pi_parent_id": "6412d49a",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "BJsda8TrO5rbxs0Ps8-V6AI",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-12T19:06:04.220Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.8-flash",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "5093342d",
+        "pi_parent_id": "06baea23",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 7726,
+    "total_completion_tokens": 379,
+    "total_cached_tokens": 0,
+    "total_cost_usd": 0.007215750000000001,
+    "total_steps": 6,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 279,
+      "pi_total_tokens": 8105
+    }
+  }
+}
