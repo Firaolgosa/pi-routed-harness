@@ -1,0 +1,10 @@
+# Known Gaps (`KNOWN_GAPS.md`)
+
+We disclose every known limitation and unverified boundary in the current submission:
+
+1. **Held-out Harbor SWE-rebench runs not yet executed locally:** `harbor` CLI is not installed in this environment yet and Friday's `HELDOUT.md` task IDs have not yet been populated. All empirical numbers in `RESULTS.md`, `FAILURES.md`, and `MEMO.md` await running `A`, `B`, and `Best` in Docker.
+2. **Hosted engine live network test not executed in sandboxed CI:** `HostedLlmEngine` (`OpenRouter`, `Google AI Studio`, and `HTTP 429` fallback) was verified via mocked `HostedFetchLike` calls in [test/router.test.ts](test/router.test.ts) and [test/platform-switch.test.ts](test/platform-switch.test.ts); live network latency and real `ctx.modelRegistry.classify()` behavior with `openrouter/typesafe/jev-1.13` must be validated during Harbor tuning/smoke runs.
+3. **Turn-0 blind spot for unnamed sensitive paths:** If a task's initial issue text describes a bug in `payments/` or `auth/` without mentioning any matching path substring, Turn 0 may run on `cheap` until Turn 1+ when `read`, `edit`, `write`, or `bash` touches a path matching `sensitive_paths`.
+4. **Heuristic prefix token approximation when `ctx.getContextUsage()` is null:** Before the first assistant usage report, `estimateContextTokens()` falls back to `promptChars / 4 + 8000`, which can differ from model-specific tokenizer counts (noted in Week 1 tutorial measurements). Once `message_end` returns provider usage, `CacheTracker` uses exact provider-reported counts.
+5. **Sub-task dependency on `pi` in container `PATH`:** `routed_subtask` spawns `pi --mode json --no-session --no-extensions`, assuming the `pi` binary is installed on `PATH` inside the Harbor container.
+6. **Provider-specific `cacheWrite` reporting:** OpenRouter/DeepSeek endpoints may report cached tokens inside `cacheRead` and omit explicit `cacheWrite` counts (reporting `0` write surcharge while billing `input`), which can skew estimated vs reported split unless reconciled in `summarize_runs.py`.

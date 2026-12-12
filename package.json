@@ -1,0 +1,31 @@
+{
+	"name": "@firaolgosa/pi-routed-harness",
+	"version": "1.0.0",
+	"description": "Cache-aware, policy-governed model and subtask router extension for @earendil-works/pi-coding-agent",
+	"type": "module",
+	"keywords": [
+		"pi-package"
+	],
+	"license": "MIT",
+	"pi": {
+		"extensions": [
+			"./src/index.ts"
+		]
+	},
+	"scripts": {
+		"test": "node --experimental-strip-types --test ./test/*.test.ts"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-agent-core": "*",
+		"@earendil-works/pi-ai": "*",
+		"@earendil-works/pi-coding-agent": "*",
+		"@earendil-works/pi-tui": "*",
+		"typebox": "*"
+	},
+	"files": [
+		"src",
+		"policy",
+		"README.md",
+		"LICENSE"
+	]
+}

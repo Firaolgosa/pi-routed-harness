@@ -1,0 +1,71 @@
+# Copperline Routed Harness Policy (Constrain Spec)
+# Editable by Engineering / Platform Security without changing plugin or engine code.
+version: "1.0.0"
+
+default_engine: "heuristic"
+strong_model: "google/gemini-2.5-pro"
+cheap_model: "openrouter/deepseek/deepseek-chat-v3-0324"
+hosted_classifier_model: "openrouter/typesafe/jev-1.13"
+
+# Cost and latency guardrails per task
+cost_ceiling_usd_per_task: 1.50
+latency_target_ms: 8000
+hosted_engine_timeout_ms: 2500
+
+# Minimum tier floors for sensitive paths (applied AFTER engine advice; immutable to prompt text)
+sensitive_paths:
+  - "payments/"
+  - "auth/"
+  - "crypto/"
+  - "security/"
+  - "billing/"
+sensitive_min_tier: "strong"
+sensitive_min_effort: "medium"
+
+# Allowed models and published per-1M token pricing (USD)
+models:
+  "google/gemini-2.5-pro":
+    provider: "google"
+    model_id: "gemini-2.5-pro"
+    tier: "strong"
+    default_effort: "medium"
+    input_per_1m_usd: 1.25
+    output_per_1m_usd: 10.00
+    cache_read_per_1m_usd: 0.3125
+    cache_write_per_1m_usd: 1.5625
+    cache_ttl_sec: 1800
+    min_cache_tokens: 1024
+    effort_cache_preserving: false
+
+  "openrouter/deepseek/deepseek-chat-v3-0324":
+    provider: "openrouter"
+    model_id: "deepseek/deepseek-chat-v3-0324"
+    tier: "cheap"
+    default_effort: "low"
+    input_per_1m_usd: 0.27
+    output_per_1m_usd: 1.10
+    cache_read_per_1m_usd: 0.0675
+    cache_write_per_1m_usd: 0.27
+    cache_ttl_sec: 300
+    min_cache_tokens: 512
+    effort_cache_preserving: true
+
+# Explicit transition rules
+step_up:
+  consecutive_tool_errors: 2
+  failed_test_commands: 1
+  repeated_same_region_edits: 2
+  turns_without_progress: 3
+  target_effort: "high"
+
+step_down:
+  consecutive_passing_checks: 1
+  min_turns_since_error: 2
+  expected_remaining_calls: 4
+  target_effort: "low"
+
+no_switch:
+  min_turns_between_switches: 2
+  warm_cache_switch_penalty_max_ratio: 1.15
+  preserve_warm_cache_effort_on_non_preserving_providers: true
+  budget_hard_stop_ratio: 0.90
