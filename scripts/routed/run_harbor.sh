@@ -49,6 +49,9 @@ while IFS= read -r line; do
   clean="${line%%:*}"
   clean="$(echo "$clean" | sed 's/^[[:space:]-]*//;s/[[:space:]]*$//')"
   if [[ -n "$clean" && "$clean" != \[* && "$clean" != \|* ]]; then
+    # Harbor names package tasks "<org>/<id>" (e.g. swe-rebench/copier-org__copier-2646);
+    # HELDOUT.md keeps the bare ids unchanged, so add the dataset's org here.
+    [[ "$clean" != */* ]] && clean="${DATASET%%/*}/$clean"
     INCLUDE_ARGS+=(-i "$clean")
     TASK_COUNT=$((TASK_COUNT + 1))
   fi
