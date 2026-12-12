@@ -1,10 +1,10 @@
 # Copperline Routed Harness Policy (Constrain Spec)
 # Editable by Engineering / Platform Security without changing plugin or engine code.
-version: "1.1.0"
+version: "1.2.0"
 
 default_engine: "heuristic"
-strong_model: "google/gemini-3.1-pro-preview"
-cheap_model: "openrouter/deepseek/deepseek-chat-v3-0324"
+strong_model: "google/gemini-3.8-flash"
+cheap_model: "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"
 hosted_classifier_model: "openrouter/typesafe/jev-1.13"
 
 # Cost and latency guardrails per task
@@ -23,33 +23,33 @@ sensitive_min_tier: "strong"
 sensitive_min_effort: "medium"
 
 # Allowed models and published per-1M token pricing (USD)
+# Policy 1.2.0 (2026-12-12): the evaluation accounts have no paid quota. gemini-2.5-pro is closed to
+# new accounts and gemini-3.1-pro has a free-tier limit of 0, so the pool uses models the free tiers
+# allow. Prices are Pi 1.8.0's registry list prices, so estimates and Pi's reported cost show what a
+# paying team would pay; the evaluation itself was billed $0 on the free tiers.
 models:
-  # gemini-2.5-pro is closed to new Gemini API accounts (404 on 2026-12-12); 3.1 Pro replaces it.
-  # Prices from Pi 1.8.0's model registry (matches OpenRouter's list) for prompts <= 200K tokens;
-  # above 200K Google bills 4.00 / 18.00 / 0.40, which the estimator does not model (KNOWN_GAPS.md).
   # Gemini caches implicitly: no write fee, new tokens bill as input.
-  "google/gemini-3.1-pro-preview":
+  "google/gemini-3.8-flash":
     provider: "google"
-    model_id: "gemini-3.1-pro-preview"
+    model_id: "gemini-3.8-flash"
     tier: "strong"
     default_effort: "medium"
-    input_per_1m_usd: 2.00
-    output_per_1m_usd: 12.00
-    cache_read_per_1m_usd: 0.20
+    input_per_1m_usd: 0.75
+    output_per_1m_usd: 3.75
+    cache_read_per_1m_usd: 0.075
     cache_write_per_1m_usd: 0.00
     cache_ttl_sec: 1800
     min_cache_tokens: 1024
     effort_cache_preserving: false
 
-  "openrouter/deepseek/deepseek-chat-v3-0324":
+  # Free on OpenRouter for every account (rate-limited upstream), so all prices are 0.
+  "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free":
     provider: "openrouter"
-    model_id: "deepseek/deepseek-chat-v3-0324"
+    model_id: "nvidia/nemotron-3-ultra-550b-a55b:free"
     tier: "cheap"
     default_effort: "low"
-    # Prices from Pi 1.8.0's registry / OpenRouter's list, 2026-12-12. Neither lists a cache price,
-    # so cache reads and writes are 0 here, matching how Pi computes reported cost.
-    input_per_1m_usd: 0.25
-    output_per_1m_usd: 1.00
+    input_per_1m_usd: 0.00
+    output_per_1m_usd: 0.00
     cache_read_per_1m_usd: 0.00
     cache_write_per_1m_usd: 0.00
     cache_ttl_sec: 300

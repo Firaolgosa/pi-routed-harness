@@ -20,7 +20,7 @@ function makeTmpTraceDir(): string {
 
 test("policy.yaml loads cleanly and maintains >=3x price ratio between strong and cheap", () => {
 	const policy = loadPolicyFromFile(POLICY_PATH);
-	assert.equal(policy.version, "1.1.0");
+	assert.equal(policy.version, "1.2.0");
 	const strong = policy.models[policy.strongModel];
 	const cheap = policy.models[policy.cheapModel];
 	assert.ok(strong && cheap);

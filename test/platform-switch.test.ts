@@ -19,7 +19,7 @@ test("Pi 1.8.0 next-LLM-call timing: routing before prepareRequest takes effect 
 	//   tool_execution_end -> turn_end -> turn_start -> prepareRequest (snapshots updated model) -> streamCall
 	const traceDir = fs.mkdtempSync(path.join(os.tmpdir(), "pi-nextcall-test-"));
 	const handlers = new Map<string, Array<(event: any, ctx: any) => Promise<any> | any>>();
-	let stateModel = { provider: "google", id: "gemini-3.1-pro-preview" };
+	let stateModel = { provider: "google", id: "gemini-3.8-flash" };
 	const streamedModels: string[] = [];
 
 	const mockPi: any = {
@@ -72,7 +72,7 @@ test("Pi 1.8.0 next-LLM-call timing: routing before prepareRequest takes effect 
 	await emit("before_agent_start", { type: "before_agent_start", prompt: "List README headings" });
 	const call0Model = { ...stateModel };
 	streamedModels.push(`${call0Model.provider}/${call0Model.id}`);
-	assert.equal(streamedModels[0], "openrouter/deepseek/deepseek-chat-v3-0324");
+	assert.equal(streamedModels[0], "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free");
 
 	// Tool touches auth/ -> Turn 1 turn_start runs BEFORE prepareRequest -> strong on call 1.
 	await emit("message_end", {
@@ -85,7 +85,7 @@ test("Pi 1.8.0 next-LLM-call timing: routing before prepareRequest takes effect 
 	await emit("turn_start", { type: "turn_start", turnIndex: 1 });
 	const call1Model = { ...stateModel };
 	streamedModels.push(`${call1Model.provider}/${call1Model.id}`);
-	assert.equal(streamedModels[1], "google/gemini-3.1-pro-preview");
+	assert.equal(streamedModels[1], "google/gemini-3.8-flash");
 
 	// Optional sibling upstream source check when ../pi exists locally.
 	const siblingLoopPath = path.resolve(REPO_ROOT, "../pi/packages/agent/src/agent-loop.ts");

@@ -69,17 +69,17 @@ export PYTHONPATH="$REPO_ROOT:${PYTHONPATH:-}"
 case "$CONFIG" in
   A)
     AGENT="pi"
-    MODEL="${PI_ROUTER_STRONG_MODEL:-google/gemini-3.1-pro-preview}"
+    MODEL="${PI_ROUTER_STRONG_MODEL:-google/gemini-3.8-flash}"
     ENV_ARGS=()
     ;;
   B)
     AGENT="pi"
-    MODEL="${PI_ROUTER_CHEAP_MODEL:-openrouter/deepseek/deepseek-chat-v3-0324}"
+    MODEL="${PI_ROUTER_CHEAP_MODEL:-openrouter/nvidia/nemotron-3-ultra-550b-a55b:free}"
     ENV_ARGS=()
     ;;
   Best)
     AGENT="scripts.routed.harbor_routed_pi:RoutedPiAgent"
-    MODEL="${PI_ROUTER_STRONG_MODEL:-google/gemini-3.1-pro-preview}"
+    MODEL="${PI_ROUTER_STRONG_MODEL:-google/gemini-3.8-flash}"
     ENV_ARGS=(
       --agent-env "PI_ROUTER_POLICY=/tmp/harbor-pi-routed/policy/policy.yaml"
       --agent-env "PI_ROUTER_TRACE_DIR=/logs/agent/routed-traces"

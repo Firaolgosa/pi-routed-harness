@@ -27,7 +27,7 @@ test("routedHarnessExtension hooks turn lifecycle, /route commands, and receipt 
 	const notifications: string[] = [];
 	const statuses: string[] = [];
 
-	let activeModel: any = { provider: "google", id: "gemini-3.1-pro-preview" };
+	let activeModel: any = { provider: "google", id: "gemini-3.8-flash" };
 	let activeThinking = "medium";
 	const setModelCalls: Array<{ provider: string; id: string }> = [];
 
@@ -133,7 +133,7 @@ test("routedHarnessExtension hooks turn lifecycle, /route commands, and receipt 
 	// Turn 1 touches payments/ -> sensitive-path floor steps up immediately to strong model.
 	await emit("turn_start", { type: "turn_start", turnIndex: 1 });
 	assert.equal(activeModel.provider, "google");
-	assert.equal(activeModel.id, "gemini-3.1-pro-preview");
+	assert.equal(activeModel.id, "gemini-3.8-flash");
 	assert.equal(setModelCalls.length, 2);
 
 	// Test `/route status`, `/route engine hosted-llm`, and `/route off`.
