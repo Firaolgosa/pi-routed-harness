@@ -56,6 +56,12 @@ Run `A`, `B` or `Best` on every task id in [HELDOUT.md](HELDOUT.md):
 
 The script refuses to run until `PREDICTIONS.md` is committed. Output goes to `runs/<config>/`; `Best` writes its decision records under each trial's `routed-traces/`.
 
+Record the router's turn-0 decision on each held-out issue offline (no model call, no API key; writes to `traces/offline-turn0/`):
+
+```bash
+node --experimental-strip-types scripts/routed/offline_turn0.ts
+```
+
 Summarize `runs/` and `traces/` into the figures for [RESULTS.md](RESULTS.md):
 
 ```bash
@@ -63,6 +69,10 @@ python3 scripts/routed/summarize_runs.py --heldout HELDOUT.md --runs runs --trac
 ```
 
 ---
+
+## Submission status
+
+No held-out configuration produced a measured result: the provider accounts had no usable credit (see [RESULTS.md](RESULTS.md) and [KNOWN_GAPS.md](KNOWN_GAPS.md)). Everything in this repository that reports a number is backed by a run file, a trace, or a unit test.
 
 ## Deliverables
 

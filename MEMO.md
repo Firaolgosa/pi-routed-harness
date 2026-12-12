@@ -8,18 +8,16 @@
 
 ## Recommendation
 
-**`[PENDING HELD-OUT RUNS — replace this line with SHIP / HOLD / DO NOT SHIP once RESULTS.md compares Best vs A and B across HELDOUT.md]`**
-
-Do not roll out dynamic routing by default until we confirm on the held-out SWE-rebench suite that `Best` preserves Configuration A's pass rate (`google/gemini-3.1-pro-preview`) while reducing cost per passed task cleanly after accounting for cold-cache writes. Even if empirical savings prove marginal on short tasks, the policy guardrails, per-call cost transparency, and one-command kill switch are ready for gated evaluation.
+**Hold. Do not turn routing on by default yet.** We have no held-out evidence that it saves money or keeps the pass rate, because the evaluation could not run: one provider account was out of credit and the other key was on a free tier with no access to the strong model. The plugin, its policy, and its off switch are built and tested (12 of 12 unit tests), and can be piloted as soon as the evaluation runs.
 
 ---
 
-## What Routing Saved and Cost (Held-Out Evidence)
+## What Routing Saved and Cost on These Tasks
 
-- **Configuration A (`google/gemini-3.1-pro-preview` pinned):** `[PENDING — see RESULTS.md]`
-- **Configuration B (`openrouter/deepseek/deepseek-chat-v3-0324` pinned):** `[PENDING — see RESULTS.md]`
-- **Configuration Best (`@firaolgosa/pi-routed-harness`):** `[PENDING — see RESULTS.md]`
-- **Cache-aware guardrails already active:** The router refuses to switch off a warm session when re-sending the prefix cold outweighs near-term savings, enforces sensitive-path floors (`payments/`, `auth/`, `crypto/`, `security/`, `billing/`) regardless of ticket text, and steps up immediately on failing tests or repeated edits.
+- **Measured: nothing yet.** Configuration A was attempted once and every task failed in setup before any model call (0 tokens, $0). B and Best were not run. See [RESULTS.md](RESULTS.md).
+- **What the router would do first:** run offline on the 5 held-out issue texts (no model call), it starts every task on the cheap model (`deepseek-chat-v3-0324`). Its estimate for that first call is about $0.0027, against about $0.024 on the strong model (`gemini-3.1-pro-preview`), roughly 9× cheaper. That is one call's estimate, not a task's cost, and it does not show the cheap model can solve the task.
+- **The cost it can add:** each switch re-sends the conversation to a model whose cache is cold. On a 60K-token conversation, going back to Gemini cold costs about $0.12, against $0.012 warm. The router prices this before every switch and refuses switches that do not pay back.
+- **Guardrails in place:** it never drops below the strong model on `payments/`, `auth/`, `crypto/`, `security/` or `billing/` paths, whatever the ticket text says, and it steps up after a failing test or repeated edits.
 
 ---
 
