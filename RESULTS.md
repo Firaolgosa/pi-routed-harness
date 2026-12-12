@@ -57,3 +57,19 @@ There is no evidence either way: Best was not run, and A passed nothing because 
 **How a figure is computed (copier):** the prefix estimate is the plugin's fallback, `ceil(968 chars / 4) + 8000 = 8,242`. Staying on Gemini Flash cold costs `8,242 × $0.75/M + 600 expected output × $3.75/M = $0.00843` at list price. Switching to the free model costs `$0`. No held-out issue names a sensitive path, so no floor applied.
 
 To reproduce: `node --experimental-strip-types scripts/routed/offline_turn0.ts`.
+
+## Estimates against provider-reported usage (first call of each task)
+
+The offline turn-0 estimate (strong model, cold) set against what Gemini reported for the **same task's first call** in A's run (`runs/A/week1-A/<trial>/agent/pi.txt`, first assistant message `usage`):
+
+| Held-out id | Estimated prompt tokens | Reported input tokens | Estimated cost | Reported cost (Pi, list price) | Estimate ÷ reported |
+|---|---|---|---|---|---|
+| `copier-org__copier-2646` | 8,242 | 1,553 (out 226) | $0.00843 | $0.00201 | 4.2× |
+| `nesquena__hermes-webui-330_interface` | 8,127 | 1,990 (out 205) | $0.00835 | $0.00226 | 3.7× |
+| `olofk__fusesoc-776_interface` | 8,497 | 1,752 (out 385) | $0.00862 | $0.00276 | 3.1× |
+| `pyinfra-dev__pyinfra-1679_interface` | 8,740 | 2,186 (out 246) | $0.00881 | $0.00256 | 3.4× |
+| `sigma67__ytmusicapi-909_interface` | 8,621 | 1,952 (out 196) | $0.00872 | $0.00220 | 4.0× |
+
+**The drift, explained:** the turn-0 estimate is 3.1× to 4.2× the reported cost. Almost all of it is the prompt-size fallback in `estimateContextTokens()` (`src/index.ts`), `promptChars / 4 + 8000`: the flat 8,000 tokens assumed for Pi's system prompt and tools is about 6,500 too many, since the reported first-call inputs are 1.5K to 2.2K tokens in total. The expected output of 600 tokens (`DEFAULT_EXPECTED_OUTPUT_TOKENS`, `src/estimator.ts`) is also high against the 196 to 385 reported. From the second call on, the plugin uses Pi's reported context size (`ctx.getContextUsage()`) instead of the fallback, so this drift applies to turn 0 only. Lowering the constant to about 1,500 would fit these five tasks. That is listed in KNOWN_GAPS.md as not yet done.
+
+**When a switch pays (policy 1.2.0, numbers):** on a warm prefix of P tokens, a strong call costs `P × $0.075/M` (cache read) `+ 600 × $3.75/M`; the free cheap model costs $0. Switching down and later returning to Gemini cold costs an extra `P × ($0.75 − $0.075)/M`. For P = 60,000 that extra is $0.0405, and each cheap call saves $0.0045 + $0.00225 = $0.00675, so the round trip pays after **6 cheap calls** (`amortizesWithinCalls` in `estimateStayVsSwitch()`); with fewer expected remaining calls (`expected_remaining_calls: 4`), `no_switch.warm_cache_protection` keeps the work on the strong model.
