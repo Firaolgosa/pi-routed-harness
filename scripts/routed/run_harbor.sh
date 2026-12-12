@@ -103,5 +103,5 @@ exec "$HARBOR_BIN" run \
   -n "$N_CONCURRENT" \
   -o "$JOBS_DIR" \
   --job-name "week1-${CONFIG}" \
-  "${ENV_ARGS[@]}" \
-  "${EXTRA_FLAGS[@]}"
+  ${ENV_ARGS[@]+"${ENV_ARGS[@]}"} \
+  ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"}
