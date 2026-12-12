@@ -68,9 +68,13 @@ export function estimateCallCost(
 	const newTokens = Math.max(0, safePrefix - usableCached);
 
 	// Providers write the full prefix on a cold call (if >= minCacheTokens) or only the tail delta on a warm call.
+	// Only providers with a priced cache write (cache_write_per_1m_usd > 0) bill those tokens as writes.
+	// Implicit caches (Gemini, OpenRouter's DeepSeek) have no write fee and bill new tokens as ordinary
+	// input, so pricing them at a $0 write rate would make a cold switch look free.
 	const cacheEligible = safePrefix >= model.minCacheTokens;
-	const cacheWriteTokens = cacheEligible ? newTokens : 0;
-	const uncachedInputTokens = cacheEligible ? 0 : newTokens;
+	const writesBilled = model.cacheWritePer1mUsd > 0;
+	const cacheWriteTokens = cacheEligible && writesBilled ? newTokens : 0;
+	const uncachedInputTokens = newTokens - cacheWriteTokens;
 
 	const cachedReadUsd = (usableCached / 1_000_000) * model.cacheReadPer1mUsd;
 	const cacheWriteUsd = (cacheWriteTokens / 1_000_000) * model.cacheWritePer1mUsd;

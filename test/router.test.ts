@@ -20,7 +20,7 @@ function makeTmpTraceDir(): string {
 
 test("policy.yaml loads cleanly and maintains >=3x price ratio between strong and cheap", () => {
 	const policy = loadPolicyFromFile(POLICY_PATH);
-	assert.equal(policy.version, "1.0.0");
+	assert.equal(policy.version, "1.1.0");
 	const strong = policy.models[policy.strongModel];
 	const cheap = policy.models[policy.cheapModel];
 	assert.ok(strong && cheap);
@@ -304,4 +304,23 @@ test("non-preserving provider blocks gratuitous warm-cache effort bump", () => {
 	});
 	assert.equal(decision.chosenEffort, "medium");
 	assert.equal(decision.ruleFired, "no_switch.effort_cache_protection");
+});
+
+test("cold prefix on a model with no cache-write fee is billed at the input rate, not free", () => {
+	const policy = loadPolicyFromFile(POLICY_PATH);
+	const strong = policy.models[policy.strongModel];
+	assert.equal(strong.cacheWritePer1mUsd, 0);
+	// 60K-token cold prefix, no cache reuse, no output: Gemini bills all 60K as input.
+	const cold = estimateCallCost(strong, "medium", 60_000, 0, 0);
+	assert.equal(cold.cacheWriteTokens, 0);
+	assert.ok(Math.abs(cold.estimatedUsd - (60_000 / 1_000_000) * strong.inputPer1mUsd) < 1e-9);
+	// The same prefix fully warm costs only cache reads, so switching cold is ~10x dearer than staying warm.
+	const warm = estimateCallCost(strong, "medium", 60_000, 60_000, 0);
+	assert.ok(Math.abs(warm.estimatedUsd - (60_000 / 1_000_000) * strong.cacheReadPer1mUsd) < 1e-9);
+	assert.ok(cold.estimatedUsd > warm.estimatedUsd * 5);
+	// A model with a priced write still bills new tokens as cache writes.
+	const priced = { ...strong, cacheWritePer1mUsd: 2.5 };
+	const pricedCold = estimateCallCost(priced, "medium", 60_000, 0, 0);
+	assert.equal(pricedCold.cacheWriteTokens, 60_000);
+	assert.ok(Math.abs(pricedCold.estimatedUsd - 0.15) < 1e-9);
 });

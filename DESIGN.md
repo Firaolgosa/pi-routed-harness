@@ -1,7 +1,7 @@
 # Routed Harness Architecture & Design (`DESIGN.md`)
 
 **Platform Baseline:** `@earendil-works/pi-coding-agent` `v1.8.0` (package `@firaolgosa/pi-routed-harness`)  
-**Policy Spec:** [policy/policy.yaml](policy/policy.yaml) (`v1.0.0`)
+**Policy Spec:** [policy/policy.yaml](policy/policy.yaml) (`v1.1.0`)
 
 ---
 
@@ -40,9 +40,9 @@ Sub-task usage is attributed back to the parent session via `pi.appendUsage()` a
 
 Before committing any model or effort change, `estimateStayVsSwitch()` ([src/estimator.ts](src/estimator.ts)) prices the upcoming call on both `stay` and `switch`:
 
-- **Stay:** `cachedReused * cacheReadRate + newDelta * cacheWriteRate + expectedOutput * outputRate` (where `cachedReused` is `0` if idle `> cacheTtlSec`, compacted, first call, or non-preserving effort change).
-- **Switch:** Target model starts cold (`cachedReused = 0` unless previously warmed within TTL), paying `prefixTokens * target.cacheWriteRate` for all tokens `>= minCacheTokens`.
-- **Example (60,000-token warm prefix):** At `0.05×` cache read vs `1.25×` cache write on a `1/5`-price target, staying costs `60,000 × 0.05 = 3,000` frontier token-equivalents whereas switching costs `60,000 × 1.25 / 5 = 15,000` (`5×` costlier on that call), paying back only if `amortizesWithinCalls <= expected_remaining_calls`.
+- **Stay:** `cachedReused * cacheReadRate + newDelta * newTokenRate + expectedOutput * outputRate` (where `cachedReused` is `0` if idle `> cacheTtlSec`, compacted, first call, or non-preserving effort change).
+- **Switch:** Target model starts cold (`cachedReused = 0` unless previously warmed within TTL), paying `prefixTokens * target.newTokenRate`. `newTokenRate` is the cache-write price where the provider charges one (prefix `>= minCacheTokens`), and the ordinary input price otherwise: Gemini and OpenRouter's DeepSeek cache implicitly with no write fee, so their new tokens bill as input.
+- **Example (60,000-token prefix, policy prices):** Staying warm on `gemini-3.1-pro-preview` costs `60,000 × $0.20/M = $0.012` in prefix. Switching to `deepseek-chat-v3-0324` re-sends the prefix cold at `60,000 × $0.25/M = $0.015`, and returning to Gemini later pays `60,000 × $2.00/M = $0.12` cold, ten times the warm read. A switch pays back only if the output savings (`$12` vs `$1` per M) cover those cold prefixes within `expected_remaining_calls`.
 
 **What a switch loses:**
 1. **Provider prompt cache warmth** on the old model's prefix (target starts at `0` `cacheRead` on call 1).

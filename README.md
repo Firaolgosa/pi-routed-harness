@@ -10,13 +10,13 @@ The plugin was first developed inside a fork of Pi ([`Firaolgosa/pi`](https://gi
 
 - **Pi version:** `@earendil-works/pi-coding-agent` **`1.8.0`**
 - **Plugin package:** `@firaolgosa/pi-routed-harness` **`1.0.0`** (this repository's root: [package.json](package.json), [src/](src/))
-- **Policy:** `v1.0.0` ([policy/policy.yaml](policy/policy.yaml) · [POLICY.md](POLICY.md))
+- **Policy:** `v1.1.0` ([policy/policy.yaml](policy/policy.yaml) · [POLICY.md](POLICY.md))
 - **Harbor:** **`0.28.0`** (installed in `.venv-harbor/`)
 - **Agent adapter:**
   - `A` and `B`: Harbor's built-in `pi` adapter (`--agent pi --ak version=1.8.0`)
   - `Best`: `scripts.routed.harbor_routed_pi:RoutedPiAgent` ([harbor_routed_pi.py](scripts/routed/harbor_routed_pi.py)), a subclass of `harbor.agents.installed.pi.Pi` that uploads `package.json`, `src/` and `policy/` into the container and registers the plugin in Pi's `settings.json`
 - **Model pool:**
-  - **Configuration A (strong, pinned):** `google/gemini-2.5-pro`
+  - **Configuration A (strong, pinned):** `google/gemini-3.1-pro-preview`
   - **Configuration B (cheap, pinned):** `openrouter/deepseek/deepseek-chat-v3-0324`
   - **Configuration Best:** Pi with this plugin (`heuristic` or `hosted-llm` engine)
 

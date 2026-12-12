@@ -1,9 +1,9 @@
 # Copperline Routed Harness Policy (Constrain Spec)
 # Editable by Engineering / Platform Security without changing plugin or engine code.
-version: "1.0.0"
+version: "1.1.0"
 
 default_engine: "heuristic"
-strong_model: "google/gemini-2.5-pro"
+strong_model: "google/gemini-3.1-pro-preview"
 cheap_model: "openrouter/deepseek/deepseek-chat-v3-0324"
 hosted_classifier_model: "openrouter/typesafe/jev-1.13"
 
@@ -24,15 +24,19 @@ sensitive_min_effort: "medium"
 
 # Allowed models and published per-1M token pricing (USD)
 models:
-  "google/gemini-2.5-pro":
+  # gemini-2.5-pro is closed to new Gemini API accounts (404 on 2026-12-12); 3.1 Pro replaces it.
+  # Prices from Pi 1.8.0's model registry (matches OpenRouter's list) for prompts <= 200K tokens;
+  # above 200K Google bills 4.00 / 18.00 / 0.40, which the estimator does not model (KNOWN_GAPS.md).
+  # Gemini caches implicitly: no write fee, new tokens bill as input.
+  "google/gemini-3.1-pro-preview":
     provider: "google"
-    model_id: "gemini-2.5-pro"
+    model_id: "gemini-3.1-pro-preview"
     tier: "strong"
     default_effort: "medium"
-    input_per_1m_usd: 1.25
-    output_per_1m_usd: 10.00
-    cache_read_per_1m_usd: 0.3125
-    cache_write_per_1m_usd: 1.5625
+    input_per_1m_usd: 2.00
+    output_per_1m_usd: 12.00
+    cache_read_per_1m_usd: 0.20
+    cache_write_per_1m_usd: 0.00
     cache_ttl_sec: 1800
     min_cache_tokens: 1024
     effort_cache_preserving: false
@@ -42,10 +46,12 @@ models:
     model_id: "deepseek/deepseek-chat-v3-0324"
     tier: "cheap"
     default_effort: "low"
-    input_per_1m_usd: 0.27
-    output_per_1m_usd: 1.10
-    cache_read_per_1m_usd: 0.0675
-    cache_write_per_1m_usd: 0.27
+    # Prices from Pi 1.8.0's registry / OpenRouter's list, 2026-12-12. Neither lists a cache price,
+    # so cache reads and writes are 0 here, matching how Pi computes reported cost.
+    input_per_1m_usd: 0.25
+    output_per_1m_usd: 1.00
+    cache_read_per_1m_usd: 0.00
+    cache_write_per_1m_usd: 0.00
     cache_ttl_sec: 300
     min_cache_tokens: 512
     effort_cache_preserving: true

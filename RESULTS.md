@@ -8,7 +8,7 @@
 
 | Configuration | Passed / Total | Cost / Passed Task (Total) | Cached Input | Uncached Input | Output | Cache Hit Rate | Median Latency / Call | Wall-Clock / Task | Switches |
 |---|---|---|---|---|---|---|---|---|---|
-| **A** (`google/gemini-2.5-pro`) | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | 0 |
+| **A** (`google/gemini-3.1-pro-preview`) | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | 0 |
 | **B** (`openrouter/deepseek/deepseek-chat-v3-0324`) | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | 0 |
 | **Best** (`@firaolgosa/pi-routed-harness`) | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING |
 

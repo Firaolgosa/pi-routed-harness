@@ -69,7 +69,7 @@ export PYTHONPATH="$REPO_ROOT:${PYTHONPATH:-}"
 case "$CONFIG" in
   A)
     AGENT="pi"
-    MODEL="${PI_ROUTER_STRONG_MODEL:-google/gemini-2.5-pro}"
+    MODEL="${PI_ROUTER_STRONG_MODEL:-google/gemini-3.1-pro-preview}"
     ENV_ARGS=()
     ;;
   B)
@@ -79,7 +79,7 @@ case "$CONFIG" in
     ;;
   Best)
     AGENT="scripts.routed.harbor_routed_pi:RoutedPiAgent"
-    MODEL="${PI_ROUTER_STRONG_MODEL:-google/gemini-2.5-pro}"
+    MODEL="${PI_ROUTER_STRONG_MODEL:-google/gemini-3.1-pro-preview}"
     ENV_ARGS=(
       --agent-env "PI_ROUTER_POLICY=/tmp/harbor-pi-routed/policy/policy.yaml"
       --agent-env "PI_ROUTER_TRACE_DIR=/logs/agent/routed-traces"
