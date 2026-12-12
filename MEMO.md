@@ -14,7 +14,7 @@
 
 ## What Routing Saved and Cost on These Tasks
 
-- **Measured: nothing yet.** Configuration A was attempted twice and every task failed in setup before any model call (no key in the container the first time, slow downloads the second). B and Best were not run. See [RESULTS.md](RESULTS.md).
+- **Measured:** Configuration A (Gemini 3.8 Flash, no routing) passed 0 of 5 held-out tasks, using 50,956 input and 2,049 output tokens, $0.041 at list price. Every task was stopped by the free tier's 5-requests-per-minute limit, so this says more about the quota than the model. B and Best were not run. See [RESULTS.md](RESULTS.md).
 - **What the router would do first:** run offline on the 5 held-out issue texts (no model call), it starts every task on the free cheap model (`nemotron-3-ultra:free`). Its estimate for that first call is $0, against about $0.0085 at list price on the strong model (`gemini-3.8-flash`). That is one call's estimate, not a task's cost, and it does not show the cheap model can solve the task.
 - **The cost it can add:** each switch re-sends the conversation to a model whose cache is cold. On a 60K-token conversation, going back to Gemini cold costs about $0.12, against $0.012 warm. The router prices this before every switch and refuses switches that do not pay back.
 - **Guardrails in place:** it never drops below the strong model on `payments/`, `auth/`, `crypto/`, `security/` or `billing/` paths, whatever the ticket text says, and it steps up after a failing test or repeated edits.

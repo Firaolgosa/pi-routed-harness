@@ -1,6 +1,6 @@
 # Evaluation Results (`RESULTS.md`)
 
-> **Status: no configuration produced a measured result on the held-out tasks.** Configuration A was run twice, and every trial failed before Pi made a single model call. B and Best were not run before the deadline. Every figure below comes from a run file. Nothing is estimated or filled in.
+> **Status:** Configuration A has one completed run, [runs/A/week1-A/](runs/A/week1-A/result.json): **0 of 5 passed.** Every task was cut short by Google's free-tier limit of **5 requests per minute** for `gemini-3.8-flash` (HTTP 429), so this measures the quota more than the model. B and Best were not run before the deadline. Every figure below comes from a run file. Nothing is estimated or filled in.
 
 - **Harbor version:** `0.28.0`
 - **Agent adapter:** `pi` (`@earendil-works/pi-coding-agent@1.8.0`). `Best` would use `scripts.routed.harbor_routed_pi:RoutedPiAgent`, a subclass of `harbor.agents.installed.pi.Pi`.
@@ -11,34 +11,36 @@
 
 | Configuration | Run? | Passed / Total | Cost / passed task (total) | Cached input | Uncached input | Output | Cache hit rate | Median latency / call | Wall-clock / task | Switches |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** (pinned strong) | Yes, twice: [attempt 1](runs/_attempts/A-1-no-provider-key/week1-A/result.json), [attempt 2](runs/_attempts/A-2-free-tier-agent-setup/week1-A/result.json) | **0 / 5** both times, all trials errored before the first model call | n/a, $0 total | 0 | 0 | 0 | n/a | n/a, no calls | n/a, setup only | 0 |
+| **A** (pinned `google/gemini-3.8-flash`) | Yes: [runs/A/week1-A](runs/A/week1-A/result.json) (attempt 3; 2 earlier attempts in `runs/_attempts/`) | **0 / 5** (every task stopped by free-tier 429s) | n/a, no task passed (total **$0.0411** at list price, billed $0) | 7,150 | 43,806 | 2,049 | **14.0%** (7,150 / 50,956) | not extracted | median **89 s** (agent time) | 0 |
 | **B** (pinned cheap) | **No**: not reached before the deadline | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 | **Best** (`@firaolgosa/pi-routed-harness`, heuristic engine) | **No**: not reached before the deadline | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 
-## The two A attempts
+## The A attempts
 
-| | Attempt 1 | Attempt 2 |
-|---|---|---|
-| When (UTC, 2026-12-12) | 08:19 to 11:42 | 18:19 to 18:55 |
-| Policy / A's model | `1.0.0` / `google/gemini-2.5-pro` | `1.2.0` / `google/gemini-3.8-flash` |
-| Tokens reported | 0 in, 0 out, 0 cached | none (no agent ran) |
-| Root cause | No Gemini key reached the container: Harbor forwards keys only for model names LiteLLM recognises, and `google/...` is not one. Fixed in commit `32e64a8`. | Harbor installs nvm, Node and Pi inside every task container. Over a slow connection that hit the 360 s agent-setup limit or failed to download. Commit after this run raises the limit 4× and retries setup and network errors once. |
+| | Attempt 1 | Attempt 2 | Attempt 3 (reported) |
+|---|---|---|---|
+| When (UTC, 2026-12-12) | 08:19 to 11:42 | 18:19 to 18:55 | 19:01 to 19:25, 3 tasks in parallel |
+| Policy / A's model | `1.0.0` / `google/gemini-2.5-pro` | `1.2.0` / `google/gemini-3.8-flash` | `1.2.0` / `google/gemini-3.8-flash` |
+| Tokens reported | 0 in, 0 out, 0 cached | none (no agent ran) | 50,956 in (7,150 cached), 2,049 out |
+| Root cause | No Gemini key reached the container: Harbor forwards keys only for model names LiteLLM recognises, and `google/...` is not one. Fixed in commit `32e64a8`. | Harbor installs nvm, Node and Pi inside every task container. Over a slow connection that hit the 360 s agent-setup limit or failed to download. Commit after this run raises the limit 4× and retries setup and network errors once. | Pi ran 3 to 9 tool-using turns per task, then each task ended on `429 RESOURCE_EXHAUSTED` (`generate_content_free_tier_requests, limit: 5`). Running 3 tasks at once made the limit easier to hit. |
 
 ## Per task
 
-| Held-out id | A, attempt 1 | A, attempt 2 | B | Best |
-|---|---|---|---|---|
-| `nesquena__hermes-webui-330_interface` | Pi exited: `No API key found for google` (reward 0, 0 tokens) | `NetworkConnectionError` installing nvm (no reward) | not run | not run |
-| `pyinfra-dev__pyinfra-1679_interface` | Pi exited: `No API key found for google` (reward 0, 0 tokens) | `AgentSetupTimeoutError` after 360 s (no reward) | not run | not run |
-| `copier-org__copier-2646` | Pi exited: `No API key found for google` (reward 0, 0 tokens) | `AgentSetupTimeoutError` after 360 s (no reward) | not run | not run |
-| `olofk__fusesoc-776_interface` | Pi exited: `No API key found for google` (reward 0, 0 tokens) | nvm/Node install failed, exit 1 (no reward) | not run | not run |
-| `sigma67__ytmusicapi-909_interface` | task image download cut off (`unexpected EOF`); agent never started | `uv` download in the task image build failed (`HTTP/2 ... PROTOCOL_ERROR`) | not run | not run |
+| Held-out id | **A (reported, attempt 3)** | A, attempt 1 | A, attempt 2 | B | Best |
+|---|---|---|---|---|---|
+| `nesquena__hermes-webui-330_interface` | fail (reward 0; tests 4 failed, 4 passed); 16,567 in / 3,120 cached / 404 out; $0.0118; 168 s; stopped by 429 | Pi exited: `No API key found for google` (reward 0, 0 tokens) | `NetworkConnectionError` installing nvm (no reward) | not run | not run |
+| `pyinfra-dev__pyinfra-1679_interface` | fail (reward 0); 8,202 in / 1,352 cached / 392 out; $0.0067; 89 s; stopped by 429 | Pi exited: `No API key found for google` (reward 0, 0 tokens) | `AgentSetupTimeoutError` after 360 s (no reward) | not run | not run |
+| `copier-org__copier-2646` | fail (reward 0); 7,726 in / 0 cached / 379 out; $0.0072; 93 s; stopped by 429 | Pi exited: `No API key found for google` (reward 0, 0 tokens) | `AgentSetupTimeoutError` after 360 s (no reward) | not run | not run |
+| `olofk__fusesoc-776_interface` | fail (reward 0); 16,509 in / 2,678 cached / 678 out; $0.0131; 79 s; stopped by 429 | Pi exited: `No API key found for google` (reward 0, 0 tokens) | nvm/Node install failed, exit 1 (no reward) | not run | not run |
+| `sigma67__ytmusicapi-909_interface` | fail (reward 0); 1,952 in / 0 cached / 196 out; $0.0022; 84 s; stopped by 429 | task image download cut off (`unexpected EOF`); agent never started | `uv` download in the task image build failed (`HTTP/2 ... PROTOCOL_ERROR`) | not run | not run |
 
-Evidence for each cell: `runs/_attempts/<attempt>/week1-A/<trial>/result.json`, plus `exception.txt` and, for attempt 1, `agent/pi.txt`.
+Evidence: attempt 3 in `runs/A/week1-A/<trial>/` (`result.json`, `agent/pi.txt` with the 429 messages, `verifier/test-stdout.txt`); earlier attempts in `runs/_attempts/`.
+
+**How a figure is computed:** Harbor's input count includes cached tokens, so uncached = 50,956 − 7,150 = 43,806, and cache hit rate = 7,150 / 50,956 = 14.0%. Cost is Pi's figure at list price; for nesquena it is (16,567 − 3,120) × $0.75/M + 3,120 × $0.075/M + 404 × $3.75/M = $0.01183. The run was billed $0 on the free tier. Median latency per call was not extracted.
 
 ## Where Best did worse than A
 
-There is no evidence either way, because neither Best nor a working A produced a result. This report makes no claim that routing saves money or keeps the pass rate on these tasks.
+There is no evidence either way: Best was not run, and A passed nothing because the free tier stopped every task. This report makes no claim that routing saves money or keeps the pass rate on these tasks.
 
 ## What did run on the held-out tasks: offline turn-0 routing (not a Best run)
 
